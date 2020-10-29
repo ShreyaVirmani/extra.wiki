@@ -7,89 +7,63 @@ We can manage nodes in our instance using the CLI. When we perform node manageme
 
 You can review cluster node health status, resource consumption statistics, and node logs using the below commands. Additionally, you can query kubelet status on individual nodes.
 
-**1. File System tracking(a complete monitoring for disk usage)**
+
+**1. Node reporting Not Ready**
 ***
 
-To monitor filesystems and more precisely the overall space remaining on various filesystems , 
-the node exporter exports two metrics to retrieve such statistics :
+In the event that you run
+```oc get nodes``` and the result shows that the node is not ready
 
-a. `node_filesystem_avail_bytes `
-b. `node_filesystem_size_bytes`
-
-And this will give us the overall filesystem usage by device or by mountpoint :
-
-`( 1 - node_filesystem_avail_bytes /node_filesystem_size_bytes )*100`
-
-
- **2. Read & Write Latencies**
-***
-
-Another great metric for monitoring is the read and write latencies on our disks.
-The node exporter exports multiple metrics to compute it.
-On the read side, we have:
-
-a.`node_disk_read_time_seconds_total`
-b.`node_disk_reads_completed_total`
-
-
-On the write side, we have:
-
-a.`node_disk_write_time_seconds_total`
-b.`node_disk_writes_completed_total`
-
-
-If we compute rates for the two metrics, and divide one by the other, we are able to compute the latency or the time that your disk takes in order to complete such operations.
+Start by investigating the atomic-openshift-node service:
 ```
-rate(node_disk_write_time_seconds_total[5s])/rate(node_disk_writes_completed_total[5s])*100
+# systemctl status atomic-openshift-node
+● atomic-openshift-node.service - Atomic OpenShift Node
+   Loaded: loaded (/usr/lib/systemd/system/atomic-openshift-node.service; enabled; vendor preset: disabled)
+  Drop-In: /usr/lib/systemd/system/atomic-openshift-node.service.d
+           └─openshift-sdn-ovs.conf
+   Active: failed (Result: start-limit) since Thu 2020-10-29 07:30:00 UTC; 19 min ago
+     Docs: https://github.com/openshift/origin
+  Process: 2407 ExecStart=/usr/bin/openshift start node --config=${CONFIG_FILE} $OPTIONS (code=exited, status=255)
+ Main PID: 2407 (code=exited, status=255)
+
+Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service: main process exited, code=exited, status=255/n/a
+Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  Failed to start Atomic OpenShift Node.
+Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  Unit atomic-openshift-node.service entered failed state.
+Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service failed.
+Oct 29 07:50:00 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service holdoff time over, scheduling restart.
 ```
-
-  **3. Node-logs: Get logs for NetworkManager**
-
-***
-
-The below command will give the logs of the network manager of a particular node of a cluster.
-
-                
-```  oc adm node-logs --role master -u NetworkManager.service```
-
-
-
+In some cases the service will come back on its own because the service will reschedule itself.
 ```
-Sep 06 04:01:37.044137 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0439] dhcp4 (enp0s3): option dhcp_lease_time      => '600'
-Sep 06 04:01:37.044177 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0441] dhcp4 (enp0s3): option domain_name          => 'cp.fyre.ibm.com'
-Sep 06 04:01:37.044199 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0441] dhcp4 (enp0s3): option domain_name_servers  => '10.17.64.21 10.17.64.22'
-Sep 06 04:01:37.044219 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option domain_search        => 'cp.fyre.ibm.com'
-Sep 06 04:01:37.044239 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option expiry               => '1599365497'
-Sep 06 04:01:37.044259 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option ip_address           => '10.17.73.158'
-Sep 06 04:01:37.044280 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option next_server          => '10.17.64.9'
-Sep 06 04:01:37.044301 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option requested_broadcast_address => '1'
-Sep 06 04:01:37.044322 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_name => '1'
-Sep 06 04:01:37.044342 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_name_servers => '1'
-Sep 06 04:01:37.044363 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_search => '1'
-Sep 06 04:01:37.044383 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_host_name  => '1'
-Sep 06 04:01:37.044403 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_interface_mtu => '1'
-Sep 06 04:01:37.044424 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_ms_classless_static_routes => '1'
-Sep 06 04:01:37.044471 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_nis_domain => '1'
-Sep 06 04:01:37.044491 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_nis_servers => '1'
-Sep 06 04:01:37.044511 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_ntp_servers => '1'
-Sep 06 04:01:37.044532 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_rfc3442_classless_static_routes => '1'
-Sep 06 04:01:37.044552 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_root_path  => '1'
-Sep 06 04:01:37.044572 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_routers    => '1'
-Sep 06 04:01:37.044593 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_static_routes => '1'
-Sep 06 04:01:37.044613 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_subnet_mask => '1'
-Sep 06 04:01:37.044637 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option requested_time_offset => '1'
-Sep 06 04:01:37.044658 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option requested_wpad       => '1'
-Sep 06 04:01:37.044734 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option routers              => '10.17.64.1'
-Sep 06 04:01:37.044759 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0447] dhcp4 (enp0s3): option subnet_mask          => '255.255.224.0'
-Sep 06 04:01:37.044779 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0447] dhcp4 (enp0s3): state changed extended -> extended
+# systemctl status atomic-openshift-node -l
+● atomic-openshift-node.service - Atomic OpenShift Node
+   Loaded: loaded (/usr/lib/systemd/system/atomic-openshift-node.service; enabled; vendor preset: disabled)
+  Drop-In: /usr/lib/systemd/system/atomic-openshift-node.service.d
+           └─openshift-sdn-ovs.conf
+   Active: active (running) since Thu 2020-10-29 07:37:31 UTC; 1min 16s ago
+     Docs: https://github.com/openshift/origin
+ Main PID: 2412 (openshift)
+   CGroup: /system.slice/atomic-openshift-node.service
+           └─2412 /usr/bin/openshift start node --config=/etc/origin/node/node-config.yaml --loglevel=2
+
+Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: E0225 08:37:31.938263    2412 proxier.go:218] Error flushing userspace chain: error flushing chain "KUBE-NODEPORT-CONTAINER": exit status 1: iptables: No chain/target/match by that name.
+Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.938540    2412 node.go:256] Started Kubernetes Proxy on 0.0.0.0
+Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]: Started Atomic OpenShift Node.
+Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956248    2412 proxier.go:352] Setting endpoints for "default/kubernetes:dns-tcp" to [192.168.200.50:53 192.168.200.51:53 192.168.200.52:53]
+Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956397    2412 proxier.go:352] Setting endpoints for "default/kubernetes:dns" to [192.168.200.50:53 192.168.200.51:53 192.168.200.52:53]
+Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956434    2412 proxier.go:352] Setting endpoints for "default/kubernetes:https" to [192.168.200.50:8443 192.168.200.51:8443 192.168.200.52:8443]
+Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956476    2412 proxier.go:429] Not syncing iptables until Services and Endpoints have been received from master
+Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965155    2412 proxier.go:294] Adding new service "default/kubernetes:https" at 172.50.0.1:443/TCP
+Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965358    2412 proxier.go:294] Adding new service "default/kubernetes:dns" at 172.50.0.1:53/UDP
+Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965450    2412 proxier.go:294] Adding new service "default/kubernetes:dns-tcp" at 172.50.0.1:53/TCP
 ```
+This will resolve the problem most of the times and ```oc get nodes``` will give the positive result.
+
+**/var/log/messages** can sometimes shed some additional light if the problem is not resolved by restarting the atomic-openshift-node service.
 
 
 
 
-
-
-**4. Querying the kubelet’s status on a node :**
+  **2. Querying the kubelet’s status on a node**
 ***
 
 
@@ -151,10 +125,49 @@ Aug 28 11:35:41 master0.ocp-support-suad.cp.fyre.ibm.com hyperkube[1349]: I0828 
 
 ```
 
+ **3. Node-logs: Get logs for NetworkManager**
+
+***
+
+The below command will give the logs of the network manager of a particular node of a cluster.
+
+                
+```  oc adm node-logs --role master -u NetworkManager.service```
 
 
 
-**5. Nodes report ready but ETCD health check fails**
+```
+Sep 06 04:01:37.044137 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0439] dhcp4 (enp0s3): option dhcp_lease_time      => '600'
+Sep 06 04:01:37.044177 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0441] dhcp4 (enp0s3): option domain_name          => 'cp.fyre.ibm.com'
+Sep 06 04:01:37.044199 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0441] dhcp4 (enp0s3): option domain_name_servers  => '10.17.64.21 10.17.64.22'
+Sep 06 04:01:37.044219 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option domain_search        => 'cp.fyre.ibm.com'
+Sep 06 04:01:37.044239 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option expiry               => '1599365497'
+Sep 06 04:01:37.044259 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option ip_address           => '10.17.73.158'
+Sep 06 04:01:37.044280 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option next_server          => '10.17.64.9'
+Sep 06 04:01:37.044301 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0442] dhcp4 (enp0s3): option requested_broadcast_address => '1'
+Sep 06 04:01:37.044322 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_name => '1'
+Sep 06 04:01:37.044342 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_name_servers => '1'
+Sep 06 04:01:37.044363 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_domain_search => '1'
+Sep 06 04:01:37.044383 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_host_name  => '1'
+Sep 06 04:01:37.044403 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0443] dhcp4 (enp0s3): option requested_interface_mtu => '1'
+Sep 06 04:01:37.044424 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_ms_classless_static_routes => '1'
+Sep 06 04:01:37.044471 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_nis_domain => '1'
+Sep 06 04:01:37.044491 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_nis_servers => '1'
+Sep 06 04:01:37.044511 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0444] dhcp4 (enp0s3): option requested_ntp_servers => '1'
+Sep 06 04:01:37.044532 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_rfc3442_classless_static_routes => '1'
+Sep 06 04:01:37.044552 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_root_path  => '1'
+Sep 06 04:01:37.044572 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_routers    => '1'
+Sep 06 04:01:37.044593 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_static_routes => '1'
+Sep 06 04:01:37.044613 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0445] dhcp4 (enp0s3): option requested_subnet_mask => '1'
+Sep 06 04:01:37.044637 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option requested_time_offset => '1'
+Sep 06 04:01:37.044658 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option requested_wpad       => '1'
+Sep 06 04:01:37.044734 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0446] dhcp4 (enp0s3): option routers              => '10.17.64.1'
+Sep 06 04:01:37.044759 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0447] dhcp4 (enp0s3): option subnet_mask          => '255.255.224.0'
+Sep 06 04:01:37.044779 master2.ocp-support-suad.cp.fyre.ibm.com NetworkManager[1163]: <info>  [1599364897.0447] dhcp4 (enp0s3): state changed extended -> extended
+```
+
+
+**4. Nodes report ready but ETCD health check fails**
 ***
 
 ```
@@ -211,24 +224,45 @@ In most cases restarting etcd one at a time on each etcd host resolves the issue
 Reference Link - http://v1.uncontained.io/playbooks/troubleshooting/troubleshooting_guide.html
 
 
-
-
-**6. Openshift Origin: Node not ready**
+**5. File System tracking(a complete monitoring for disk usage)**
 ***
 
-For an instance, If you have some  problem with installation of OpenShift Origin.
-Endpoints for the router gives the  following:
+To monitor filesystems and more precisely the overall space remaining on various filesystems , 
+the node exporter exports two metrics to retrieve such statistics :
+
+a. `node_filesystem_avail_bytes `
+b. `node_filesystem_size_bytes`
+
+And this will give us the overall filesystem usage by device or by mountpoint :
+
+`( 1 - node_filesystem_avail_bytes /node_filesystem_size_bytes )*100`
+
+
+ **6. Read & Write Latencies**
+***
+
+Another great metric for monitoring is the read and write latencies on our disks.
+The node exporter exports multiple metrics to compute it.
+On the read side, we have:
+
+a.`node_disk_read_time_seconds_total`
+b.`node_disk_reads_completed_total`
+
+
+On the write side, we have:
+
+a.`node_disk_write_time_seconds_total`
+b.`node_disk_writes_completed_total`
+
+
+If we compute rates for the two metrics, and divide one by the other, we are able to compute the latency or the time that your disk takes in order to complete such operations.
 ```
-oc get endpoints --namespace=default --selector=router
-NAME          ENDPOINTS   AGE
-router-west   <none>          21m
+rate(node_disk_write_time_seconds_total[5s])/rate(node_disk_writes_completed_total[5s])*100
 ```
 
-The router should have at least one endpoint.
+ 
 
 
-**Solution**
 
-Restart the node service and see if that makes a difference in oc get nodes output.
-`systemctl restart origin-node`
-Unless your node is running you can cannot make a running router pod and resulting in no endpoints.
+
+
