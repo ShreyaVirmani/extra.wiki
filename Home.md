@@ -11,55 +11,36 @@ You can review cluster node health status, resource consumption statistics, and 
 **1. Node reporting Not Ready**
 ***
 
-In the event that you run
-```oc get nodes``` and the result shows that the node is not ready
 
-Start by investigating the atomic-openshift-node service:
+**Environment** - This problem was seen on 4.5.4 running on KVM/libvirt, but this could happen and be applied everywhere.
+
+**Problem** - Some nodes in this 3-master/5-worker cluster started showing "NotReady" state with Kubelet stopped posting node status in `oc describe node` output.
+
+SSH'ing into those "NotReady" nodes, it could be seen that `Current certificate is expired` in `journalctl -u kubelet`, and that is precisely the issue preventing communication with API server.
+
+You might also see:
+
 ```
-# systemctl status atomic-openshift-node
-● atomic-openshift-node.service - Atomic OpenShift Node
-   Loaded: loaded (/usr/lib/systemd/system/atomic-openshift-node.service; enabled; vendor preset: disabled)
-  Drop-In: /usr/lib/systemd/system/atomic-openshift-node.service.d
-           └─openshift-sdn-ovs.conf
-   Active: failed (Result: start-limit) since Thu 2020-10-29 07:30:00 UTC; 19 min ago
-     Docs: https://github.com/openshift/origin
-  Process: 2407 ExecStart=/usr/bin/openshift start node --config=${CONFIG_FILE} $OPTIONS (code=exited, status=255)
- Main PID: 2407 (code=exited, status=255)
-
-Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service: main process exited, code=exited, status=255/n/a
-Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  Failed to start Atomic OpenShift Node.
-Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  Unit atomic-openshift-node.service entered failed state.
-Oct 29 07:49:59 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service failed.
-Oct 29 07:50:00 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]:  atomic-openshift-node.service holdoff time over, scheduling restart.
+Failed Units: 1
+  NetworkManager-wait-online.service
+[core@worker-0 ~]$
 ```
-In some cases the service will come back on its own because the service will reschedule itself.
-```
-# systemctl status atomic-openshift-node -l
-● atomic-openshift-node.service - Atomic OpenShift Node
-   Loaded: loaded (/usr/lib/systemd/system/atomic-openshift-node.service; enabled; vendor preset: disabled)
-  Drop-In: /usr/lib/systemd/system/atomic-openshift-node.service.d
-           └─openshift-sdn-ovs.conf
-   Active: active (running) since Thu 2020-10-29 07:37:31 UTC; 1min 16s ago
-     Docs: https://github.com/openshift/origin
- Main PID: 2412 (openshift)
-   CGroup: /system.slice/atomic-openshift-node.service
-           └─2412 /usr/bin/openshift start node --config=/etc/origin/node/node-config.yaml --loglevel=2
+upon SSH login, but that is a red herring. 
 
-Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: E0225 08:37:31.938263    2412 proxier.go:218] Error flushing userspace chain: error flushing chain "KUBE-NODEPORT-CONTAINER": exit status 1: iptables: No chain/target/match by that name.
-Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.938540    2412 node.go:256] Started Kubernetes Proxy on 0.0.0.0
-Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com systemd[1]: Started Atomic OpenShift Node.
-Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956248    2412 proxier.go:352] Setting endpoints for "default/kubernetes:dns-tcp" to [192.168.200.50:53 192.168.200.51:53 192.168.200.52:53]
-Oct 29 07:55:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956397    2412 proxier.go:352] Setting endpoints for "default/kubernetes:dns" to [192.168.200.50:53 192.168.200.51:53 192.168.200.52:53]
-Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956434    2412 proxier.go:352] Setting endpoints for "default/kubernetes:https" to [192.168.200.50:8443 192.168.200.51:8443 192.168.200.52:8443]
-Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.956476    2412 proxier.go:429] Not syncing iptables until Services and Endpoints have been received from master
-Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965155    2412 proxier.go:294] Adding new service "default/kubernetes:https" at 172.50.0.1:443/TCP
-Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965358    2412 proxier.go:294] Adding new service "default/kubernetes:dns" at 172.50.0.1:53/UDP
-Oct 29 07:56:00 master0.ocp-support-suad.cp.fyre.ibm.com atomic-openshift-node[2412]: I0225 08:37:31.965450    2412 proxier.go:294] Adding new service "default/kubernetes:dns-tcp" at 172.50.0.1:53/TCP
-```
-This will resolve the problem most of the times and ```oc get nodes``` will give the positive result.
+**Solution**  
 
-**/var/log/messages** can sometimes shed some additional light if the problem is not resolved by restarting the atomic-openshift-node service.
+To resolve this issue run the following commands on "NotReady" node(s);
 
+`sudo systemctl restart kubelet`
+
+followed by, anywhere you can run oc commands against the cluster;
+
+`oc get csr | grep Pending | awk '{print $1}' | xargs oc adm certificate approve`
+
+
+Note - Make sure you have no more "Pending" CSRs after a minute or two as well.
+
+   
 
 
 
