@@ -8,13 +8,10 @@ We can manage nodes in our instance using the CLI. When we perform node manageme
 You can review cluster node health status, resource consumption statistics, and node logs using the below commands. Additionally, you can query kubelet status on individual nodes.
 
 
-**1. Node reporting Not Ready**
+**1. Node reporting NotReady**
 ***
 
-
-**Environment** - This problem was seen on 4.5.4 running on KVM/libvirt, but this could happen and be applied everywhere.
-
-**Problem** - Some nodes in this 3-master/5-worker cluster started showing "NotReady" state with Kubelet stopped posting node status in `oc describe node` output.
+The mentioned problem was seen on 4.5.4 running on KVM/libvirt, but this could happen and be applied on other platforms.Some nodes in this 3-master/5-worker cluster start showing "NotReady" state with Kubelet stopped posting node status in `oc describe node` output.
 
 SSH'ing into those "NotReady" nodes, it could be seen that `Current certificate is expired` in `journalctl -u kubelet`, and that is precisely the issue preventing communication with API server.
 
@@ -27,15 +24,14 @@ Failed Units: 1
 ```
 upon SSH login, but that is a red herring. 
 
-**Solution**  
 
-To resolve this issue run the following commands on "NotReady" node(s);
+In order to resolve this issue run the following commands on "NotReady" node(s);
 
-`sudo systemctl restart kubelet`
+$`sudo systemctl restart kubelet`
 
 followed by, anywhere you can run oc commands against the cluster;
 
-`oc get csr | grep Pending | awk '{print $1}' | xargs oc adm certificate approve`
+$`oc get csr | grep Pending | awk '{print $1}' | xargs oc adm certificate approve`
 
 
 Note - Make sure you have no more "Pending" CSRs after a minute or two as well.
