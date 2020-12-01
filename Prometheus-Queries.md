@@ -8,7 +8,7 @@
 
 
 The below expression is used for the global health-check of our system, we will be able to know the overall I/O load on our system. The node exporter exposes the following metric :  
-    `rate(node_disk_io_now)`  
+    `rate(node_disk_io_now[5s])`  
  and computing the rate for this metric will give the overall I/O load.
 
 
