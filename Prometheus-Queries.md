@@ -61,8 +61,3 @@ The Alertmanager handles alerts sent by client applications such as the Promethe
 The below alertmanager's query sends an alert whenever the service is down.  
    `absent(count(kube_service_info{service=“<servicename>“,namespace=“<ns>“}))==1`
 
-## 7. Resource Metric given by consul_up
-***
-The metric to make note of here is **consul_up**. Some exporters return an HTTP error to Prometheus when fetching data fails, which results in **up** being set to 0 in Prometheus. But many exporters will still be successfully scraped in this scenario and use a metric such as `consul_up` to indicate if there was a problem. Accordingly, when alerting on `Consul` being down, both `up` and `consul_up` should be checked. If Consul is stopped, check the /metrics and you will see the value changes to 0, and back to 1 again when Consul is started again.  
-
-`consul_catalog_service_node_healthy` tells about the health of the various services in the Consul node, similar to how `kube-state-metrics`  tells  about the health of nodes and containers but across an entire Kubernetes cluster.
