@@ -9,7 +9,7 @@
 
 The below expression is used for the global health-check of our system, we will be able to know the overall I/O load on our system. The node exporter exposes the following metric :  
     `rate(node_disk_io_now[5s])`  
- and computing the rate for this metric will give the overall I/O load.
+ and computing the rate for this metric will give the overall I/O load.Here, [5s] represents the time duration (d) of the query to be executed. Higher `d` smooths the graph, while lower `d` brings more noise to the graph. 
 
 
 ## 2. Node disk's I/O Queries  
