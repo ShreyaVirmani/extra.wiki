@@ -19,10 +19,13 @@ The below expression is used for the global health-check of our system, we will 
  
 `node_disk_io_time_seconds_total` -- It serves as a counter and is incremented when I/O is in progress and hence is used to calculate disk 
  I/O utilisation  
-`node_disk_read_bytes_total` -- It gives the total bytes read by the I/Os.    
-`node_disk_read_time_seconds_total` -- It shows the total time taken by a read I/Os.    
-`node_disk_reads_completed_total`  -- It shows the number of I/Os that are completed.    
-`node_disk_written_bytes_total` -- It shows the number of bytes written by the I/Os.    
+`node_disk_read_bytes_total` -- It gives the total bytes read by the I/Os.  
+`node_disk_written_bytes_total` -- It shows the number of bytes written by the I/Os.     
+`node_disk_read_time_seconds_total` -- It shows the total time taken by a read I/Os.   
+`node_disk_write_time_seconds_total` -- This is the total number of seconds spent by all writes.      
+`node_disk_reads_completed_total`  -- It shows the number of read I/Os that are completed.      
+`node_disk_writes_completed_total` -- The total number of writes completed successfully.     
+   
 
 
 ## 3. Resource Metric: Node Memory Usage
