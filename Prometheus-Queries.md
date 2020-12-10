@@ -27,6 +27,11 @@ The below expression is used for the global health-check of our system, we will 
 `node_disk_writes_completed_total` -- The total number of writes completed successfully.     
    
 
+## 3. Comparing current data with historical data
+***
+
+PromQL allows querying historical data and combining / comparing it to the current data. Just add offset to the query. For instance, the following query would return week-old data for all the time series with node_network_receive_bytes_total name:  
+`node_network_receive_bytes_total offset 7d`  
 
 ## 3. Resource Metric: Node Memory Usage
 ***
