@@ -33,14 +33,6 @@ The below expression is used for the global health-check of our system, we will 
 PromQL allows querying historical data and combining / comparing it to the current data. Just add offset to the query. For instance, the following query would return week-old data for all the time series with node_network_receive_bytes_total name:  
 `node_network_receive_bytes_total offset 7d`  
 
-## 3. Resource Metric: Node Memory Usage
-***
-
- `node_memory_MemTotal_bytes` is the total amount of physical memory in the machine. But note that there is **no used memory metric**, so you have to somehow calculate it and thus how much memory is not used from other metrics.  
-
-`node_memory_MemFree_bytes` is the amount of memory that isn’t used by anything,but that doesn’t mean it is all the memory you have to spare. In theory your page cache `(node_memory_Cached_bytes)` can be reclaimed, as can your write buffers `(node_memory_Buffers_bytes)`, but that could adversely affect performance for some applications. In addition, there are various other kernel structures using memory such as slab and page tables.  
-
-`node_memory_MemAvailable` is a heuristic from the kernel for how much memory is really available, but was only added in version 3.14 of Linux. If you are running a new enough kernel, this is a metric you could use to detect memory exhaustion.
 
 ## 4. Resource Metric: Kubernetes CPU Usage
 ***
