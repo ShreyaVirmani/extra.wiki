@@ -33,6 +33,19 @@ The below expression is used for the global health-check of our system, we will 
 PromQL allows querying historical data and combining / comparing it to the current data. Just add offset to the query. For instance, the following query would return week-old data for all the time series with node_network_receive_bytes_total name:  
 `node_network_receive_bytes_total offset 7d`  
 
+## 4. etcd Monitoring  
+***
+
+etcd is an open source distributed key-value store used to hold and manage the critical information that distributed systems need to keep running. Most notably, it manages the configuration data, state data, and metadata for Kubernetes.  
+If the etcd service does not run correctly, successful operation of the whole OpenShift Container Platform cluster is in danger. Therefore, it is reasonable to configure monitoring of etcd.  
+
+Some of the metrics that are available for its monitoring are as follows:  
+`etcd_cluster_version `(gauge) : It shows which version is running.  
+`etcd_debugging_disk_backend_commit_rebalance_duration_seconds` (cumulative) : The latency distributions of commit.rebalance called by bboltdb backend. (sum)  
+`etcd_debugging_lease_revoked_total `(cumulative) : The total number of revoked leases.  
+`etcd_debugging_lease_ttl_total `(cumulative) : Bucketed histogram of lease TTLs. (sum)  
+`etcd_debugging_mvcc_db_total_size_in_bytes `(gauge) : Total size of the underlying database physically allocated in bytes.  
+`etcd_debugging_mvcc_delete_total` (cumulative) : Total number of deletes seen by this member.  
 
 ## 4. Resource Metric: Kubernetes CPU Usage
 ***
