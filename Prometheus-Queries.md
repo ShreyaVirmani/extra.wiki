@@ -47,14 +47,14 @@ Some of the metrics that are available for its monitoring are as follows:
 `etcd_debugging_mvcc_db_total_size_in_bytes `(gauge) : Total size of the underlying database physically allocated in bytes.  
 `etcd_debugging_mvcc_delete_total` (cumulative) : Total number of deletes seen by this member.  
 
-## 4. Resource Metric: Kubernetes CPU Usage
+## 5. Resource Metric: Kubernetes CPU Usage
 ***
 
 The below expression will give the CPU usage for all pods belonging to the cluster.
 `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""}))`
 
 
-## 5. Resource Metric: Kubernetes Container CPU usage
+## 6. Resource Metric: Kubernetes Container CPU usage
 ***
 
 The first expression will show CPU usage for individual instances of each container whereas the second expression aggregates CPU usage for all containers with the same name.  
@@ -62,7 +62,7 @@ a. `rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})`
 b. `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})) by (container_name)`  
 
 
-## 6. Alertmanager
+## 7. Alertmanager
 ***
 
 The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of duplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie. It also takes care of silencing and inhibition of alerts.  
