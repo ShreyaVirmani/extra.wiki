@@ -47,7 +47,7 @@ If the etcd service does not run correctly, successful operation of the whole Op
 
 Some of the metrics that are available and useful in our experience are as follows:    
 `etcd_cluster_version `(gauge) : It shows which version is running.    
-`etcd_debugging_disk_backend_commit_rebalance_duration_seconds` (cumulative) : The latency distributions of `commit.rebalance` called by bboltdb backend. (sum)    
+`etcd_debugging_disk_backend_commit_rebalance_duration_seconds` (cumulative) : The latency distributions of `_commit.rebalance_` called by bboltdb backend. (sum)    
 `etcd_debugging_lease_revoked_total `(cumulative) : The total number of revoked leases.    
 `etcd_debugging_lease_ttl_total `(cumulative) : Bucketed histogram of lease TTLs. (sum)    
 `etcd_debugging_mvcc_db_total_size_in_bytes `(gauge) : Total size of the underlying database physically allocated in bytes.    
