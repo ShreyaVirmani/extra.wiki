@@ -12,6 +12,8 @@ The below expression is used for the global health-check of our system, we will 
  and computing the rate for this metric will give the overall I/O load.Here, [5s] represents the time duration (d) of the query to be executed. Higher `d` smooths the graph, while lower `d` brings more noise to the graph. 
 
 
+***
+
 ## 2. Node disk's I/O Queries  
 
 
@@ -27,11 +29,15 @@ The below expression is used for the global health-check of our system, we will 
 `node_disk_writes_completed_total` -- The total number of writes completed successfully.     
    
 
+***
+
 ## 3. Comparing current data with historical data
 
 
 PromQL allows querying historical data and combining / comparing it to the current data. Just add offset to the query. For instance, the following query would return week-old data for all the time series with node_network_receive_bytes_total name:  
 `node_network_receive_bytes_total offset 7d`  
+
+***
 
 ## 4. etcd Monitoring  
 
@@ -47,12 +53,16 @@ Some of the metrics that are available for its monitoring are as follows:
 `etcd_debugging_mvcc_db_total_size_in_bytes `(gauge) : Total size of the underlying database physically allocated in bytes.  
 `etcd_debugging_mvcc_delete_total` (cumulative) : Total number of deletes seen by this member.  
 
+***
+
 ## 5. Resource Metric: Kubernetes CPU Usage
 
 
 The below expression will give the CPU usage for all pods belonging to the cluster.
 `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""}))`
 
+
+***
 
 ## 6. Resource Metric: Kubernetes Container CPU usage
 
@@ -61,6 +71,8 @@ The first expression will show CPU usage for individual instances of each contai
 a. `rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})`  
 b. `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})) by (container_name)`  
 
+
+***
 
 ## 7. Alertmanager
 
