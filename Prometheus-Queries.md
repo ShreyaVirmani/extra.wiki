@@ -72,14 +72,7 @@ a. `rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})`
 b. `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})) by (container_name)`  
 
 
-***
-
-## 7. Alertmanager
 
 
-The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of duplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie. It also takes care of silencing and inhibition of alerts.  
 
-
-The below alertmanager's query sends an alert whenever the service is down.  
-   `absent(count(kube_service_info{service=“<servicename>“,namespace=“<ns>“}))==1`
 
