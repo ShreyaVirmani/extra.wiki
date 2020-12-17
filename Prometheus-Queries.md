@@ -4,7 +4,7 @@
 
 
 ## 1. Overall I/O load on your instance
-***
+
 
 
 The below expression is used for the global health-check of our system, we will be able to know the overall I/O load on our system. The node exporter exposes the following metric :  
@@ -14,7 +14,7 @@ The below expression is used for the global health-check of our system, we will 
 
 ## 2. Node disk's I/O Queries  
 
-***
+
  Below are the various I/O queries made on the node disks:   
  
 `node_disk_io_time_seconds_total` -- It serves as a counter and is incremented when I/O is in progress and hence is used to calculate disk 
@@ -28,13 +28,13 @@ The below expression is used for the global health-check of our system, we will 
    
 
 ## 3. Comparing current data with historical data
-***
+
 
 PromQL allows querying historical data and combining / comparing it to the current data. Just add offset to the query. For instance, the following query would return week-old data for all the time series with node_network_receive_bytes_total name:  
 `node_network_receive_bytes_total offset 7d`  
 
 ## 4. etcd Monitoring  
-***
+
 
 etcd is an open source distributed key-value store used to hold and manage the critical information that distributed systems need to keep running. Most notably, it manages the configuration data, state data, and metadata for Kubernetes.  
 If the etcd service does not run correctly, successful operation of the whole OpenShift Container Platform cluster is in danger. Therefore, it is reasonable to configure monitoring of etcd.  
@@ -48,14 +48,14 @@ Some of the metrics that are available for its monitoring are as follows:
 `etcd_debugging_mvcc_delete_total` (cumulative) : Total number of deletes seen by this member.  
 
 ## 5. Resource Metric: Kubernetes CPU Usage
-***
+
 
 The below expression will give the CPU usage for all pods belonging to the cluster.
 `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""}))`
 
 
 ## 6. Resource Metric: Kubernetes Container CPU usage
-***
+
 
 The first expression will show CPU usage for individual instances of each container whereas the second expression aggregates CPU usage for all containers with the same name.  
 a. `rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!=""})`  
@@ -63,7 +63,7 @@ b. `sum(rate(container_cpu_usage_seconds_total{container_name!="POD",pod_name!="
 
 
 ## 7. Alertmanager
-***
+
 
 The Alertmanager handles alerts sent by client applications such as the Prometheus server. It takes care of duplicating, grouping, and routing them to the correct receiver integration such as email, PagerDuty, or OpsGenie. It also takes care of silencing and inhibition of alerts.  
 
