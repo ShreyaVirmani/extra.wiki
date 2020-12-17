@@ -9,7 +9,7 @@
 
 The below expression is used for the global health-check of our system, we will be able to know the overall I/O load on our system. The node exporter exposes the following metric :  
     `rate(node_disk_io_now[5s])`  
- and computing the rate for this metric will give the overall I/O load.Here, [5s] represents the time duration (d) of the query to be executed. Higher `d` smooths the graph, while lower `d` brings more noise to the graph. 
+ and computing the rate for this metric will give the overall I/O load.Here, `[5s]` represents the time duration(d) of the query to be executed. Higher `d` smooths the graph, while lower `d` makes the graph more precise. 
 
 
 ***
@@ -45,7 +45,7 @@ PromQL allows querying historical data and combining / comparing it to the curre
 etcd is an open source distributed key-value store used to hold and manage the critical information that distributed systems need to keep running. Most notably, it manages the configuration data, state data, and metadata for Kubernetes.  
 If the etcd service does not run correctly, successful operation of the whole OpenShift Container Platform cluster is in danger. Therefore, it is reasonable to configure monitoring of etcd.  
 
-Some of the metrics that are available for its monitoring are as follows:  
+Some of the metrics that are available and useful in our experience are as follows:  
 `etcd_cluster_version `(gauge) : It shows which version is running.  
 `etcd_debugging_disk_backend_commit_rebalance_duration_seconds` (cumulative) : The latency distributions of commit.rebalance called by bboltdb backend. (sum)  
 `etcd_debugging_lease_revoked_total `(cumulative) : The total number of revoked leases.  
